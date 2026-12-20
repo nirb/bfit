@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>bfit — אימון Calisthenics</title>
+<meta name="description" content="אימון Calisthenics של 17 דקות, בלי ציוד, מותאם לגיל 50+">
+<meta name="theme-color" content="#0d7a6a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{--bg:#eef4f1;--card:#ffffff;--ink:#173b34;--muted:#5b7a72;--accent:#0d7a6a;--accent-dark:#0a5f53;--line:#d7e6df;--radius:18px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100dvh}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
+  header.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .logo{font-size:34px;font-weight:800;letter-spacing:.5px;color:var(--accent-dark)}
+  .logo span{color:var(--accent)}
+  .icon-btn{background:var(--card);border:1px solid var(--line);border-radius:999px;width:44px;height:44px;font-size:20px;cursor:pointer;color:var(--ink)}
+  h1{font-size:26px;margin:10px 0 4px}
+  .sub{color:var(--muted);font-size:17px;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px}
+  .card h2{margin:0 0 4px;font-size:19px}
+  .card p{margin:0;color:var(--muted);line-height:1.5}
+  .safety{color:var(--muted);line-height:1.6;font-size:15px;margin:16px 2px}
+  .credit{color:var(--muted);font-size:13px;text-align:center;margin-top:18px}
+  .btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;font-size:20px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+  .btn:active{background:var(--accent-dark)}
+  .btn.secondary{background:var(--card);color:var(--accent-dark);border:1px solid var(--line);margin-top:10px;font-size:17px;padding:13px}
+  [hidden]{display:none!important}
+  /* workout */
+  .phase-row{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:15px;margin-bottom:6px}
+  .ex-name{font-size:30px;font-weight:800;margin:2px 0}
+  .ex-inst{color:var(--muted);font-size:17px;line-height:1.5;min-height:26px;margin:0 0 12px}
+  .stage{position:relative;border-radius:var(--radius);overflow:hidden;background:#dcebe4;aspect-ratio:1/1}
+  .stage video{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s ease}
+  .stage.fading video{opacity:0}
+  .countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,40,35,.45);color:#fff;font-size:110px;font-weight:800}
+  .timer{text-align:center;font-size:64px;font-weight:800;font-variant-numeric:tabular-nums;margin:10px 0 2px;direction:ltr}
+  .next-up{text-align:center;color:var(--muted);font-size:15px;min-height:20px;margin-bottom:10px}
+  .progress{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:16px}
+  .progress>div{height:100%;background:var(--accent);width:0%;transition:width .3s linear}
+  .controls{display:flex;gap:10px;align-items:center;justify-content:center}
+  .ctl{background:var(--card);border:1px solid var(--line);border-radius:999px;min-width:56px;height:56px;font-size:22px;cursor:pointer;color:var(--ink);padding:0 14px}
+  .ctl.main{background:var(--accent);color:#fff;border-color:var(--accent);min-width:84px;font-size:26px}
+  .ctl.small{font-size:14px;min-width:0;height:44px}
+  .controls-sub{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  /* menu */
+  .menu-head{display:flex;align-items:center;justify-content:space-between}
+  .rounds-row{display:flex;align-items:center;justify-content:space-between}
+  .stepper{display:flex;align-items:center;gap:12px}
+  .stepper button{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer;color:var(--ink)}
+  .stepper .val{font-size:19px;font-weight:700;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+  .group-title{color:var(--muted);font-weight:700;margin:18px 2px 8px}
+  .ex-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .ex-row .nm{flex:1;font-size:17px;font-weight:600;background:none;border:0;text-align:right;cursor:pointer;color:var(--ink);padding:4px 0;font-family:inherit}
+  .ex-row.off .nm{color:var(--muted);text-decoration:line-through}
+  .ex-row .dur{display:flex;align-items:center;gap:8px}
+  .ex-row .dur button{width:32px;height:32px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:17px;cursor:pointer;color:var(--ink)}
+  .ex-row .dur .val{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .switch{position:relative;width:48px;height:28px;flex:none}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .switch .track{position:absolute;inset:0;background:#c4d8d0;border-radius:999px;transition:background .2s}
+  .switch .track::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{transform:translateX(-20px)}
+  .finish{text-align:center;padding-top:40px}
+  .finish .big{font-size:40px;font-weight:800;margin:10px 0}
+  @media (prefers-reduced-motion: reduce){.stage video{transition:none}.progress>div{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="screen-home">
+    <header class="top">
+      <div class="logo">b<span>fit</span></div>
+      <button class="icon-btn" id="btn-menu" aria-label="תפריט התאמה">☰</button>
+    </header>
+    <h1>אימון Calisthenics</h1>
+    <p class="sub">17 דקות · בלי ציוד · מותאם לגיל 50+</p>
+
+    <div class="card"><h2>חימום · 3 דקות</h2><p>הליכה במקום, כתפיים, ירכיים, צוואר וברכיים.</p></div>
+    <div class="card"><h2>מעגל: 6 תרגילים, <span id="home-rounds">3</span> סיבובים</h2><p>סקוואטים, שכיבות סמיכה בשיפוע, גשר ישבן, ציפור־כלב, הרמות עקבים ופלאנק.</p></div>
+    <div class="card"><h2>שחרור · 4 דקות</h2><p>מתיחות ונשימות עמוקות לסיום רגוע.</p></div>
+
+    <p class="safety">בקצב נוח, איכות לפני כמות. כאב חד, סחרחורת או לחץ בחזה? עוצרים.</p>
+    <button class="btn" id="btn-start">התחלה</button>
+    <button class="btn secondary" id="btn-customize">התאמת האימון</button>
+    <p class="credit">האיורים נוצרו באמצעות בינה מלאכותית</p>
+  </section>
+
+  <!-- MENU -->
+  <section id="screen-menu" hidden>
+    <div class="menu-head">
+      <h1>התאמת האימון</h1>
+      <button class="icon-btn" id="btn-menu-close" aria-label="סגירה">✕</button>
+    </div>
+    <p class="sub">בחרו תרגילים וזמנים. לחיצה על שם תרגיל מתחילה ממנו.</p>
+    <div class="card rounds-row">
+      <h2>סיבובי מעגל</h2>
+      <div class="stepper">
+        <button id="rounds-minus" aria-label="פחות סיבובים">−</button>
+        <span class="val" id="rounds-val">3</span>
+        <button id="rounds-plus" aria-label="עוד סיבובים">+</button>
+      </div>
+    </div>
+    <div id="menu-list"></div>
+    <button class="btn" id="btn-menu-start" style="margin-top:16px">התחלת האימון</button>
+  </section>
+
+  <!-- WORKOUT -->
+  <section id="screen-workout" hidden>
+    <div class="phase-row">
+      <span id="w-phase"></span>
+      <span id="w-step"></span>
+    </div>
+    <div class="ex-name" id="w-name"></div>
+    <p class="ex-inst" id="w-inst"></p>
+    <div class="stage" id="w-stage">
+      <video id="w-video" muted loop playsinline preload="auto"></video>
+      <div class="countdown" id="w-countdown" hidden>3</div>
+    </div>
+    <div class="timer" id="w-timer">0:30</div>
+    <div class="next-up" id="w-next"></div>
+    <div class="progress"><div id="w-progress"></div></div>
+    <div class="controls">
+      <button class="ctl" id="btn-prev" aria-label="הקודם">⏭</button>
+      <button class="ctl main" id="btn-pause" aria-label="השהיה או המשך">⏸</button>
+      <button class="ctl" id="btn-next" aria-label="הבא">⏮</button>
+    </div>
+    <div class="controls-sub">
+      <button class="ctl small" id="btn-anim">⏸ עצירת אנימציה</button>
+      <button class="ctl small" id="btn-sound">🔊 צליל</button>
+      <button class="ctl small" id="btn-exit">✕ סיום</button>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section id="screen-finish" hidden>
+    <div class="finish">
+      <div style="font-size:64px">🎉</div>
+      <div class="big">כל הכבוד!</div>
+      <p class="sub" id="finish-summary"></p>
+      <button class="btn" id="btn-again">אימון נוסף</button>
+      <button class="btn secondary" id="btn-home">חזרה למסך הראשי</button>
+      <p class="credit">האיורים נוצרו באמצעות בינה מלאכותית</p>
+    </div>
+  </section>
+
+</div>
+<video id="preload-next" muted playsinline preload="auto" hidden></video>
+
+<script>
+"use strict";
+const EXERCISES = [
+  {id:"walk",    phase:"חימום",  name:"הליכה במקום",            dur:60, inst:"צעדו במקום בקצב נוח ונדנדו את הידיים בעדינות."},
+  {id:"shoulder",phase:"חימום",  name:"סיבובי כתפיים",          dur:30, inst:"סובבו את הכתפיים לאחור בתנועה גדולה ואיטית."},
+  {id:"hip",     phase:"חימום",  name:"סיבובי ירכיים",          dur:30, inst:"ידיים על המותניים, סובבו את הירכיים במעגל רחב. החליפו כיוון באמצע."},
+  {id:"neck",    phase:"חימום",  name:"הטיות צוואר",            dur:30, inst:"הטו את הראש בעדינות מצד לצד, בלי לסובב ובלי ללחוץ."},
+  {id:"knee",    phase:"חימום",  name:"הרמות ברך לסירוגין",     dur:30, inst:"הרימו ברך אחת בכל פעם לגובה נוח, גב זקוף."},
+  {id:"squat",   phase:"מעגל",   name:"סקוואטים",               dur:30, inst:"ירדו לאט כאילו מתיישבים על כיסא, ידיים קדימה, וקומו."},
+  {id:"pushup",  phase:"מעגל",   name:"שכיבות סמיכה בשיפוע",    dur:30, inst:"ידיים על משטח מוגבה ויציב, גוף בקו ישר, ירדו ודחפו."},
+  {id:"bridge",  phase:"מעגל",   name:"גשר ישבן",               dur:30, inst:"שכיבה על הגב, ברכיים כפופות. הרימו את האגן, החזיקו רגע ורדו לאט."},
+  {id:"birddog", phase:"מעגל",   name:"ציפור־כלב",              dur:30, inst:"בעמידת שש: יד ורגל נגדיות מתארכות, גב שטוח. החליפו צדדים."},
+  {id:"calf",    phase:"מעגל",   name:"הרמות עקבים",            dur:30, inst:"עלו על קצות האצבעות, החזיקו רגע ורדו לאט. אפשר להיאחז במשענת."},
+  {id:"plank",   phase:"מעגל",   name:"פלאנק על האמות",         dur:30, inst:"גוף בקו ישר מהראש לעקבים, בטן אסופה, נשמו רגיל."},
+  {id:"catcow",  phase:"שחרור",  name:"חתול־פרה",               dur:30, inst:"בעמידת שש: גב מתעגל למעלה, ואז בטן יורדת וחזה נפתח. לאט."},
+  {id:"thread",  phase:"שחרור",  name:"חוט המחט",               dur:30, inst:"השחילו יד אחת מתחת לגוף והניחו כתף על המזרן. החליפו צד באמצע."},
+  {id:"child",   phase:"שחרור",  name:"תנוחת ילד",              dur:30, inst:"ישבן לעקבים, ידיים מתוחות קדימה, נשמו עמוק והירגעו."},
+  {id:"hipflex", phase:"שחרור",  name:"מתיחת כופפי ירך",        dur:30, inst:"חצי־כריעה, דחפו את האגן בעדינות קדימה. החליפו רגל באמצע."},
+  {id:"ham",     phase:"שחרור",  name:"מתיחת ירך אחורית ימין",  dur:30, inst:"רגל ימין ישרה קדימה, עקב על הרצפה. רכנו מהירכיים בגב ישר."},
+  {id:"hamL",    phase:"שחרור",  name:"מתיחת ירך אחורית שמאל",  dur:30, inst:"רגל שמאל ישרה קדימה, עקב על הרצפה. רכנו מהירכיים בגב ישר."},
+  {id:"chest",   phase:"שחרור",  name:"פתיחת חזה",              dur:30, inst:"שלבו ידיים מאחורי הגב, פתחו את החזה והרימו מעט את הסנטר."},
+  {id:"breath",  phase:"שחרור",  name:"נשימות עמוקות",          dur:30, inst:"יד על הבטן: שאיפה 4 שניות, נשיפה 4 שניות."}
+];
+const REST = {id:"rest", phase:"מנוחה", name:"מנוחה", dur:30, inst:"נשמו עמוק והתאוששו לקראת הסיבוב הבא."};
+const byId = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- settings ---------- */
+const LS_KEY = "bfit-settings-v1";
+let settings = {rounds:3, excluded:[], durations:{}, sound:true};
+try { Object.assign(settings, JSON.parse(localStorage.getItem(LS_KEY) || "{}")); } catch(e) {}
+function saveSettings(){ try { localStorage.setItem(LS_KEY, JSON.stringify(settings)); } catch(e) {} }
+function durOf(ex){ return settings.durations[ex.id] || ex.dur; }
+function isOn(ex){ return !settings.excluded.includes(ex.id); }
+
+/* ---------- screens ---------- */
+const screens = ["home","menu","workout","finish"];
+function show(name){ screens.forEach(s => document.getElementById("screen-"+s).hidden = s !== name); window.scrollTo(0,0); }
+
+/* ---------- sequence ---------- */
+function buildSequence(){
+  const seq = [];
+  EXERCISES.filter(e => e.phase === "חימום" && isOn(e)).forEach(e => seq.push({...e, dur:durOf(e)}));
+  const circuit = EXERCISES.filter(e => e.phase === "מעגל" && isOn(e));
+  for (let r = 1; r <= settings.rounds; r++){
+    circuit.forEach(e => seq.push({...e, dur:durOf(e), round:r}));
+    if (r < settings.rounds && circuit.length) seq.push({...REST});
+  }
+  EXERCISES.filter(e => e.phase === "שחרור" && isOn(e)).forEach(e => seq.push({...e, dur:durOf(e)}));
+  return seq;
+}
+
+/* ---------- workout engine ---------- */
+const video = document.getElementById("w-video");
+const preloadVideo = document.getElementById("preload-next");
+let seq = [], idx = 0, remaining = 0, phase = "idle"; // countdown | run | paused-count | paused-run
+let tickTimer = null, animOn = !reducedMotion, audioCtx = null;
+
+function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+function beep(freq, ms){
+  if (!settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms/1000);
+    o.start(); o.stop(audioCtx.currentTime + ms/1000);
+  } catch(e) {}
+}
+function buzz(){ if (navigator.vibrate) navigator.vibrate(120); }
+
+function renderStep(){
+  const step = seq[idx];
+  document.getElementById("w-phase").textContent =
+    step.phase + (step.round ? " · סיבוב " + step.round + " מתוך " + settings.rounds : "");
+  document.getElementById("w-step").textContent = "שלב " + (idx+1) + " מתוך " + seq.length;
+  document.getElementById("w-name").textContent = step.name;
+  document.getElementById("w-inst").textContent = step.inst;
+  const next = seq[idx+1];
+  document.getElementById("w-next").textContent = next ? "הבא: " + next.name : "זה התרגיל האחרון";
+  const stage = document.getElementById("w-stage");
+  stage.classList.add("fading");
+  setTimeout(() => {
+    video.poster = "img/" + step.id + "-0.webp";
+    video.src = "img/" + step.id + ".mp4";
+    video.load();
+    if (animOn && phase === "run") video.play().catch(()=>{});
+    stage.classList.remove("fading");
+  }, reducedMotion ? 0 : 180);
+  if (next){ preloadVideo.src = "img/" + next.id + ".mp4"; preloadVideo.load(); }
+  updateTimerUI();
+}
+function updateTimerUI(){
+  const step = seq[idx];
+  document.getElementById("w-timer").textContent = fmt(remaining);
+  const total = step ? step.dur : 1;
+  document.getElementById("w-progress").style.width =
+    (phase === "countdown" || phase === "paused-count" ? 0 : Math.min(100, (1 - remaining/total) * 100)) + "%";
+}
+function setPauseBtn(){
+  document.getElementById("btn-pause").textContent =
+    (phase === "paused-run" || phase === "paused-count") ? "▶" : "⏸";
+}
+function startCountdown(){
+  phase = "countdown"; remaining = 3;
+  const cd = document.getElementById("w-countdown");
+  cd.hidden = false; cd.textContent = "3";
+  video.pause();
+  renderStep(); setPauseBtn();
+}
+function beginRun(){
+  phase = "run";
+  document.getElementById("w-countdown").hidden = true;
+  remaining = seq[idx].dur;
+  if (animOn) video.play().catch(()=>{});
+  beep(880, 220); buzz();
+  updateTimerUI(); setPauseBtn();
+}
+function tick(){
+  if (phase !== "countdown" && phase !== "run") return;
+  remaining -= 0.25;
+  if (phase === "countdown"){
+    const cd = document.getElementById("w-countdown");
+    cd.textContent = String(Math.max(1, Math.ceil(remaining)));
+    if (remaining <= 0) beginRun();
+    return;
+  }
+  if (remaining <= 3.05 && remaining > 2.8) beep(660, 120);
+  if (remaining <= 0){
+    beep(990, 350); buzz();
+    if (idx + 1 >= seq.length){ finishWorkout(); return; }
+    idx++; startCountdown(); return;
+  }
+  updateTimerUI();
+}
+function startWorkout(fromId){
+  seq = buildSequence();
+  if (!seq.length){ alert("בחרו לפחות תרגיל אחד בתפריט."); return; }
+  idx = 0;
+  if (fromId){
+    const found = seq.findIndex(s => s.id === fromId);
+    if (found >= 0) idx = found;
+  }
+  show("workout");
+  clearInterval(tickTimer);
+  tickTimer = setInterval(tick, 250);
+  startCountdown();
+}
+function stopWorkout(){ clearInterval(tickTimer); tickTimer = null; phase = "idle"; video.pause(); }
+function finishWorkout(){
+  stopWorkout();
+  const totalSec = seq.reduce((a,s) => a + s.dur, 0);
+  document.getElementById("finish-summary").textContent =
+    "סיימתם " + seq.length + " שלבים, כ־" + Math.round(totalSec/60) + " דקות של תנועה. נתראה באימון הבא!";
+  show("finish");
+}
+
+/* ---------- menu ---------- */
+function renderMenu(){
+  document.getElementById("rounds-val").textContent = settings.rounds;
+  document.getElementById("home-rounds").textContent = settings.rounds;
+  const list = document.getElementById("menu-list");
+  list.innerHTML = "";
+  ["חימום","מעגל","שחרור"].forEach(group => {
+    const h = document.createElement("div");
+    h.className = "group-title"; h.textContent = group;
+    list.appendChild(h);
+    EXERCISES.filter(e => e.phase === group).forEach(ex => {
+      const row = document.createElement("div");
+      row.className = "ex-row" + (isOn(ex) ? "" : " off");
+      const nm = document.createElement("button");
+      nm.className = "nm"; nm.textContent = ex.name;
+      nm.title = "התחלה מתרגיל זה";
+      nm.onclick = () => { if (!isOn(ex)) toggleEx(ex, true); startWorkout(ex.id); };
+      const dur = document.createElement("div"); dur.className = "dur";
+      const minus = document.createElement("button"); minus.textContent = "−";
+      const val = document.createElement("span"); val.className = "val"; val.textContent = fmt(durOf(ex));
+      const plus = document.createElement("button"); plus.textContent = "+";
+      minus.onclick = () => changeDur(ex, -15);
+      plus.onclick = () => changeDur(ex, +15);
+      dur.append(minus, val, plus);
+      const sw = document.createElement("label"); sw.className = "switch";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = isOn(ex);
+      cb.setAttribute("aria-label", "כולל את " + ex.name);
+      cb.onchange = () => toggleEx(ex, cb.checked);
+      const track = document.createElement("span"); track.className = "track";
+      sw.append(cb, track);
+      row.append(nm, dur, sw);
+      list.appendChild(row);
+    });
+  });
+}
+function toggleEx(ex, on){
+  settings.excluded = on ? settings.excluded.filter(id => id !== ex.id)
+                         : [...new Set([...settings.excluded, ex.id])];
+  saveSettings(); renderMenu();
+}
+function changeDur(ex, delta){
+  const next = Math.min(300, Math.max(15, durOf(ex) + delta));
+  settings.durations[ex.id] = next;
+  saveSettings(); renderMenu();
+}
+
+/* ---------- wiring ---------- */
+document.getElementById("btn-start").onclick = () => startWorkout();
+document.getElementById("btn-menu-start").onclick = () => startWorkout();
+document.getElementById("btn-menu").onclick = () => { renderMenu(); show("menu"); };
+document.getElementById("btn-customize").onclick = () => { renderMenu(); show("menu"); };
+document.getElementById("btn-menu-close").onclick = () => show("home");
+document.getElementById("rounds-minus").onclick = () => { settings.rounds = Math.max(1, settings.rounds - 1); saveSettings(); renderMenu(); };
+document.getElementById("rounds-plus").onclick = () => { settings.rounds = Math.min(6, settings.rounds + 1); saveSettings(); renderMenu(); };
+document.getElementById("btn-pause").onclick = () => {
+  if (phase === "run"){ phase = "paused-run"; video.pause(); }
+  else if (phase === "countdown"){ phase = "paused-count"; }
+  else if (phase === "paused-run"){ phase = "run"; if (animOn) video.play().catch(()=>{}); }
+  else if (phase === "paused-count"){ phase = "countdown"; }
+  setPauseBtn();
+};
+document.getElementById("btn-next").onclick = () => {
+  if (idx + 1 >= seq.length){ finishWorkout(); return; }
+  idx++; startCountdown();
+};
+document.getElementById("btn-prev").onclick = () => {
+  if (idx > 0) idx--;
+  startCountdown();
+};
+document.getElementById("btn-exit").onclick = () => { stopWorkout(); show("home"); };
+const animBtn = document.getElementById("btn-anim");
+function renderAnimBtn(){ animBtn.textContent = animOn ? "⏸ עצירת אנימציה" : "▶ הפעלת אנימציה"; }
+animBtn.onclick = () => {
+  animOn = !animOn;
+  if (animOn && phase === "run") video.play().catch(()=>{}); else video.pause();
+  renderAnimBtn();
+};
+renderAnimBtn();
+const soundBtn = document.getElementById("btn-sound");
+function renderSoundBtn(){ soundBtn.textContent = settings.sound ? "🔊 צליל" : "🔇 מושתק"; }
+soundBtn.onclick = () => { settings.sound = !settings.sound; saveSettings(); renderSoundBtn(); };
+renderSoundBtn();
+document.getElementById("btn-again").onclick = () => startWorkout();
+document.getElementById("btn-home").onclick = () => show("home");
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && phase === "run"){ phase = "paused-run"; video.pause(); setPauseBtn(); }
+});
+renderMenu();
+
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
